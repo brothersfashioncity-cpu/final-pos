@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arafat Cosmatics - স্পেশাল গিফট ও লটারী কুপন পোর্টাল</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: linear-gradient(-45deg, #0f172a, #3b0764, #831843, #064e3b, #1e1b4b, #701a75);
+      background-size: 400% 400%;
+      animation: gradientMove 14s ease infinite;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .animated-gradient-btn {
+      background: linear-gradient(-45deg, #f59e0b, #ec4899, #8b5cf6, #10b981);
+      background-size: 300% 300%;
+      animation: gradientMove 6s ease infinite;
+    }
+
+    .animated-gradient-text {
+      background: linear-gradient(90deg, #facc15, #f472b6, #38bdf8, #4ade80, #facc15);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientText 5s linear infinite;
+    }
+
+    @keyframes gradientText {
+      to { background-position: 300% center; }
+    }
+
+    #falling-gifts-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .falling-gift {
+      position: absolute;
+      top: -60px;
+      user-select: none;
+      opacity: 0.35;
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.3));
+      animation: fallDown linear infinite;
+    }
+
+    @keyframes fallDown {
+      0% { transform: translateY(-60px) rotate(0deg) scale(0.9); opacity: 0; }
+      10% { opacity: 0.45; }
+      90% { opacity: 0.35; }
+      100% { transform: translateY(110vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    .top-marquee-wrapper {
+      width: 100%;
+      overflow: hidden;
+      padding: 10px 0;
+      box-sizing: border-box;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      position: relative;
+      z-index: 40;
+      background: linear-gradient(90deg, #1e1b4b, #4c1d95, #831843, #1e1b4b);
+      background-size: 300% 300%;
+      animation: gradientMove 10s ease infinite;
+    }
+    .top-marquee-text {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 600;
+      padding-left: 100%;
+      animation: marqueeScroll 26s linear infinite;
+    }
+    .top-marquee-text:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @keyframes boxBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-10px) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+      75% { transform: translateY(-8px) rotate(-2deg); }
+    }
+    .gift-bounce {
+      animation: boxBounce 1.8s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in {
+      animation: popIn 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .main-layer {
+      position: relative;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- ব্যাকগ্রাউন্ডে উপর থেকে পড়া গিফট বক্স লেয়ার -->
+  <div id="falling-gifts-container"></div>
+
+  <!-- কনফেত্তি ইফেক্ট -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="main-layer">
+    <!-- একদম উপরে চলন্ত লেখা -->
+    <div id="top-marquee-bar" class="top-marquee-wrapper">
+      <div id="top-marquee-content" class="top-marquee-text" style="color: #facc15;">
+        ব্রাদার্স ফ্যাশন সিটি, মাল্টি ব্রান্ড শো-রুম, এখানে পাবেন দেশের নাম্বার ওয়ান সকল ব্রান্ড এর তৈরি পোষাক। ঠিকানাঃ কর্তিমারী বাজার( গ্রামীণ ব্যাংক এর নিচ তলা), রৌমারী। যোগাযোগঃ ০১৭০০-৭৮৭০৯২। ওয়েব সাইটঃ bfcbd.shop। ধন্যবাদ
+      </div>
+    </div>
+
+    <!-- হেডার বার -->
+    <header class="bg-slate-900/75 border-b border-white/10 sticky top-0 z-30 backdrop-blur-md">
+      <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl animated-gradient-btn flex items-center justify-center shadow-lg shadow-pink-500/30">
+            <i class="fa-solid fa-gift text-white text-xl"></i>
+          </div>
+          <div>
+            <h1 id="display-shop-name" class="text-xl font-bold animated-gradient-text leading-tight">Arafat Cosmatics</h1>
+            <div class="flex items-center gap-1.5">
+              <p class="text-xs text-slate-300">স্পেশাল গিফট ও লটারী কুপন পোর্টাল</p>
+              <span id="db-status-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Firebase Live</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- এডমিন বাটন -->
+        <button id="admin-lock-btn" onclick="openPinModal()" title="Admin Panel" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/15 flex items-center justify-center text-slate-200 hover:text-amber-400 transition">
+          <i class="fa-solid fa-lock"></i>
+        </button>
+
+        <button id="back-to-customer-btn" onclick="switchToCustomer()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/15 text-xs font-semibold text-amber-400 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-left"></i> কাস্টমার পেজ
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= কাস্টমার ভিউ ================= -->
+    <main id="customer-view" class="max-w-md mx-auto px-4 py-8">
+      <div class="bg-slate-900/75 backdrop-blur-xl border border-white/15 rounded-2xl p-6 shadow-2xl">
+        <div class="text-center mb-6">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold mb-2">
+            🎉 কাস্টমার পুরস্কার যাচাইকরণ
+          </span>
+          <h2 class="text-2xl font-bold text-white">আপনার কুপন কোড দিন</h2>
+          <p class="text-sm text-slate-300 mt-1">মেসেজে পাওয়া ৪ সংখ্যার গোপন কোডটি নিচে লিখে পুরস্কার দেখুন</p>
+        </div>
+
+        <div id="verify-form-box" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">৪ সংখ্যার কুপন কোড</label>
+            <input type="text" id="coupon-input" maxlength="6" placeholder="যেমন: 4829" class="w-full text-center text-2xl tracking-[0.35em] font-bold bg-slate-950/80 border border-white/20 focus:border-amber-400 rounded-xl py-3.5 px-4 text-amber-300 outline-none transition" />
+          </div>
+
+          <button onclick="verifyCoupon()" class="w-full py-3.5 rounded-xl animated-gradient-btn hover:opacity-95 text-white font-bold text-base shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> পুরস্কার যাচাই করুন
+          </button>
+        </div>
+
+        <div id="customer-error" class="hidden mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-sm text-center font-medium"></div>
+
+        <!-- গিফট বক্স -->
+        <div id="gift-box-stage" class="hidden mt-6 text-center py-6 bg-slate-950/70 rounded-2xl border border-amber-500/30">
+          <p class="text-amber-300 font-semibold text-sm mb-4 animate-pulse">✨ অভিনন্দন! গিফট বক্সটির ওপর টাচ করে খুলুন ✨</p>
+          <div onclick="openGiftBox()" class="cursor-pointer inline-block p-6 rounded-3xl bg-gradient-to-b from-pink-600/25 to-amber-500/25 border border-amber-400/50 gift-bounce select-none">
+            <i class="fa-solid fa-gift text-7xl text-amber-400 drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]"></i>
+            <p class="mt-3 text-xs font-bold text-white bg-pink-600 px-3 py-1 rounded-full inline-block">এখানে টাচ করুন 👆</p>
+          </div>
+        </div>
+
+        <!-- পুরস্কার প্রকাশের কার্ড -->
+        <div id="prize-reveal-stage" class="hidden mt-6 text-center p-6 rounded-2xl bg-gradient-to-b from-emerald-950/85 to-slate-950/90 border border-emerald-500/40 pop-in">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center mb-3">
+            <i class="fa-solid fa-trophy text-3xl text-amber-400"></i>
+          </div>
+          <p class="text-emerald-400 font-bold text-sm">🎊 অভিনন্দন, <span id="winner-name-display"></span>!</p>
+          <h3 class="text-slate-300 text-xs mt-1">আপনি জিতে নিয়েছেন</h3>
+          <div id="winner-prize-display" class="my-3 py-3 px-4 rounded-xl bg-amber-400/15 border border-amber-400/40 text-2xl font-extrabold text-amber-300"></div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            এই স্ক্রিনশটটি দেখিয়ে শো-রুম থেকে আপনার পুরস্কারটি সংগ্রহ করুন।<br/>
+            <span class="text-rose-400 font-semibold">(বিঃদ্রঃ এই কুপন কোডটি ব্যবহৃত হয়ে গেছে এবং পুনরায় ব্যবহারযোগ্য নয়)</span>
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= এডমিন প্যানেল ================= -->
+    <section id="admin-view" class="hidden max-w-2xl mx-auto px-4 py-6 space-y-6">
+      
+      <!-- ড্যাশবোর্ড স্ট্যাটাস -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-slate-900/80 backdrop-blur border border-white/15 p-3.5 rounded-xl text-center">
+          <p class="text-xs text-slate-300">মোট কুপন</p>
+          <p id="stat-total" class="text-xl font-bold text-white mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-900/80 backdrop-blur border border-white/15 p-3.5 rounded-xl text-center">
+          <p class="text-xs text-slate-300">অব্যবহৃত</p>
+          <p id="stat-active" class="text-xl font-bold text-emerald-400 mt-0.5">0</p>
+        </div>
+        <div class="bg-slate-900/80 backdrop-blur border border-white/15 p-3.5 rounded-xl text-center">
+          <p class="text-xs text-slate-300">সংগৃহীত</p>
+          <p id="stat-used" class="text-xl font-bold text-amber-400 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <!-- ট্যাব বাটন -->
+      <div class="flex gap-2 bg-slate-900/80 backdrop-blur p-1.5 rounded-xl border border-white/15">
+        <button onclick="showAdminTab('generate')" id="tab-btn-generate" class="flex-1 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">কুপন তৈরি</button>
+        <button onclick="showAdminTab('history')" id="tab-btn-history" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">তালিকা</button>
+        <button onclick="showAdminTab('prizes')" id="tab-btn-prizes" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">পুরস্কার ও স্টক</button>
+        <button onclick="showAdminTab('settings')" id="tab-btn-settings" class="flex-1 py-2 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">সেটিংস</button>
+      </div>
+
+      <!-- ট্যাব ১: কুপন জেনারেটর -->
+      <div id="admin-tab-generate" class="bg-slate-900/80 backdrop-blur border border-white/15 rounded-2xl p-5 space-y-4">
+        <h3 class="text-base font-bold text-amber-400 flex items-center gap-2">
+          <i class="fa-solid fa-ticket"></i> নতুন কাস্টমার কুপন তৈরি
+        </h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">কাস্টমারের নাম</label>
+            <input type="text" id="cust-name" placeholder="নাম লিখুন" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">মোবাইল নম্বর (একটি নম্বরে একবার)</label>
+            <input type="tel" id="cust-phone" placeholder="017XXXXXXXX" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">কেনাকাটার টাকার পরিমাণ</label>
+          <input type="number" id="purchase-amount" oninput="previewTier()" placeholder="৳ টাকার পরিমাণ লিখুন (যেমন: 850)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-amber-300 font-bold outline-none focus:border-amber-400" />
+          <div class="flex justify-between text-xs mt-1.5">
+            <span id="tier-indicator" class="text-slate-300">ক্যাটাগরি: টাকা লিখুন</span>
+            <span class="text-emerald-400"><i class="fa-solid fa-boxes-stacked"></i> স্টক থাকা পুরস্কার থেকে র‍্যান্ডম সিলেক্ট</span>
+          </div>
+        </div>
+
+        <button onclick="generateCoupon()" class="w-full py-3 rounded-xl animated-gradient-btn hover:opacity-95 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> অটো কুপন কোড ও মেসেজ তৈরি করুন
+        </button>
+
+        <!-- তৈরি হওয়া কুপন ও শেয়ার অপশন -->
+        <div id="generated-result" class="hidden p-4 rounded-xl bg-slate-950/90 border border-emerald-500/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400">জেনারেট হওয়া ৪ সংখ্যার কোড:</p>
+              <p id="gen-code" class="text-2xl font-extrabold text-amber-400 tracking-widest"></p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-slate-400">নির্বাচিত পুরস্কার:</p>
+              <p id="gen-prize" class="text-sm font-bold text-emerald-400"></p>
+            </div>
+          </div>
+
+          <textarea id="gen-message-box" rows="4" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none"></textarea>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="shareWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+            </button>
+            <button onclick="shareSMS()" class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-comment-sms"></i> SMS
+            </button>
+            <button onclick="copyGeneratedMsg()" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> কপি
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ট্যাব ২: কুপন তালিকা -->
+      <div id="admin-tab-history" class="hidden bg-slate-900/80 backdrop-blur border border-white/15 rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-amber-400">কুপন হিস্ট্রি</h3>
+          <button onclick="clearAllCoupons()" class="text-xs text-rose-400 hover:underline">সব মুছুন</button>
+        </div>
+        <div id="coupon-list-container" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+      </div>
+
+      <!-- ট্যাব ৩: ডাইনামিক পুরস্কারের ঘর (টিয়ার) ও স্টক ম্যানেজমেন্ট -->
+      <div id="admin-tab-prizes" class="hidden bg-slate-900/80 backdrop-blur border border-white/15 rounded-2xl p-5 space-y-5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-amber-400 flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked"></i> পুরস্কারের ঘর ও স্টক ম্যানেজমেন্ট
+          </h3>
+        </div>
+
+        <!-- নতুন টাকার রেঞ্জের ঘর তৈরি করার ফর্ম -->
+        <div class="p-4 rounded-xl bg-slate-950/70 border border-amber-500/30 space-y-3">
+          <p class="text-xs font-bold text-amber-300">➕ নতুন টাকার রেঞ্জের পুরস্কারের ঘর তৈরি করুন</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="new-tier-name" placeholder="ঘরের নাম (যেমন: VIP)" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+            <input type="number" id="new-tier-min" placeholder="সর্বনিম্ন টাকা (৳)" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+            <input type="number" id="new-tier-max" placeholder="সর্বোচ্চ টাকা (৳)" class="bg-slate-900 border border-white/15 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-400" />
+          </div>
+          <button onclick="addNewTier()" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+            নতুন ঘর যোগ করুন
+          </button>
+        </div>
+
+        <!-- সকল তৈরি করা ঘর ও পুরস্কারের স্টক লিস্ট -->
+        <div id="tiers-container" class="space-y-4"></div>
+      </div>
+
+      <!-- ট্যাব ৪: সেটিংস -->
+      <div id="admin-tab-settings" class="hidden bg-slate-900/80 backdrop-blur border border-white/15 rounded-2xl p-5 space-y-4">
+        <h3 class="text-base font-bold text-amber-400">ওয়েবসাইট ও চলন্ত লেখা সেটিংস</h3>
+
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">উপরের চলন্ত লেখা (Marquee Text)</label>
+          <textarea id="set-marquee-text" rows="3" class="w-full bg-slate-950/80 border border-white/15 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">চলন্ত লেখার কালার</label>
+            <div class="flex items-center gap-2 bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2">
+              <input type="color" id="set-marquee-color" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+              <span id="marquee-color-hex" class="text-xs text-slate-300">#facc15</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">ব্যাকগ্রাউন্ড কালার</label>
+            <div class="flex items-center gap-2 bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2">
+              <input type="color" id="set-marquee-bg" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+              <span id="marquee-bg-hex" class="text-xs text-slate-300">#1e1b4b</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">শপের নাম</label>
+            <input type="text" id="set-shop-name" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">এডমিন পিন কোড</label>
+            <input type="text" id="set-admin-pin" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <button onclick="saveSettings()" class="w-full py-3 rounded-xl animated-gradient-btn text-white font-bold text-sm">
+          সব সেটিংস সেভ করুন
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ফুটার -->
+  <footer class="main-layer py-5 text-center border-t border-white/10 mt-10">
+    <p id="secret-footer-trigger" onclick="handleSecretTap()" class="text-xs text-slate-300/80 select-none cursor-pointer">
+      ©2027-Brother's Fashion City
+    </p>
+  </footer>
+
+  <!-- এডমিন পিন মডাল -->
+  <div id="pin-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 px-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 w-full max-w-xs text-center space-y-4 shadow-2xl">
+      <div class="w-12 h-12 mx-auto rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+        <i class="fa-solid fa-shield-halved text-xl"></i>
+      </div>
+      <h3 class="text-lg font-bold text-white">Admin লগইন</h3>
+      <p class="text-xs text-slate-400">গোপন পিন কোড দিন (ডিফল্ট: 1234)</p>
+      <input type="password" id="admin-pin-input" placeholder="••••" class="w-full text-center text-xl tracking-widest bg-slate-950 border border-slate-700 rounded-xl py-2.5 text-white outline-none focus:border-amber-400" />
+      <p id="pin-error" class="hidden text-xs text-rose-400">ভুল পিন কোড! আবার চেষ্টা করুন।</p>
+      <div class="flex gap-2">
+        <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">বাতিল</button>
+        <button onclick="checkAdminPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">প্রবেশ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ১. আপনার Firebase প্রজেক্টের কনফিগারেশন সংযুক্ত করা হলো
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDnO6THOJsjWVBABmlTUhyvmOu-oBLUngE",
+      authDomain: "arafat-bc52a.firebaseapp.com",
+      databaseURL: "https://arafat-bc52a-default-rtdb.firebaseio.com",
+      projectId: "arafat-bc52a",
+      storageBucket: "arafat-bc52a.firebasestorage.app",
+      messagingSenderId: "87391860900",
+      appId: "1:87391860900:web:e24b7d73ace862eb378e31",
+      measurementId: "G-XG2852B5CS"
+    };
+
+    let db = null;
+    let isFirebaseReady = false;
+
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      isFirebaseReady = true;
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    // ব্যাকগ্রাউন্ডে উপর থেকে ক্রমাগত গিফট বক্স পড়ার অ্যানিমেশন
+    function startFallingGifts() {
+      const container = document.getElementById("falling-gifts-container");
+      const icons = ["🎁", "🎀", "✨", "🎉", "🎊", "🎁", "🎁"];
+      const giftColors = ["#facc15", "#f472b6", "#38bdf8", "#4ade80", "#fb923c", "#c084fc"];
+
+      function createGift() {
+        const el = document.createElement("div");
+        el.classList.add("falling-gift");
+
+        if (Math.random() > 0.35) {
+          el.innerHTML = `<i class="fa-solid fa-gift"></i>`;
+          el.style.color = giftColors[Math.floor(Math.random() * giftColors.length)];
+        } else {
+          el.innerText = icons[Math.floor(Math.random() * icons.length)];
+        }
+
+        const size = Math.random() * 22 + 18;
+        const left = Math.random() * 98;
+        const duration = Math.random() * 6 + 6;
+        const delay = Math.random() * 2;
+
+        el.style.fontSize = size + "px";
+        el.style.left = left + "vw";
+        el.style.animationDuration = duration + "s";
+        el.style.animationDelay = delay + "s";
+
+        container.appendChild(el);
+        setTimeout(() => { el.remove(); }, (duration + delay) * 1000);
+      }
+
+      for (let i = 0; i < 18; i++) setTimeout(createGift, i * 400);
+      setInterval(createGift, 550);
+    }
+
+    // ডিফল্ট ডেটা
+    const defaultSettings = {
+      shopName: "Arafat Cosmatics",
+      adminPin: "1234",
+      marqueeText: "ব্রাদার্স ফ্যাশন সিটি, মাল্টি ব্রান্ড শো-রুম, এখানে পাবেন দেশের নাম্বার ওয়ান সকল ব্রান্ড এর তৈরি পোষাক। ঠিকানাঃ কর্তিমারী বাজার( গ্রামীণ ব্যাংক এর নিচ তলা), রৌমারী। যোগাযোগঃ ০১৭০০-৭৮৭০৯২। ওয়েব সাইটঃ bfcbd.shop। ধন্যবাদ",
+      marqueeColor: "#facc15",
+      marqueeBg: "#1e1b4b"
+    };
+
+    const defaultTiers = [
+      {
+        id: "t1",
+        name: "লেভেল ১ (সাধারণ)",
+        min: 500,
+        max: 999,
+        items: [
+          { name: "সাকুরা মাক্স", stock: 10 },
+          { name: "আলপিন বক্স", stock: 10 },
+          { name: "আংটি", stock: 10 },
+          { name: "ঠোঁট ব্যান্ড", stock: 10 },
+          { name: "চ্যাপস্টিক", stock: 10 },
+          { name: "কাট লিপস্টিক", stock: 10 },
+          { name: "খোঁপা ৩০ টাকা", stock: 10 },
+          { name: "চকলেট মাক্স", stock: 10 }
+        ]
+      },
+      {
+        id: "t2",
+        name: "লেভেল ২ (স্পেশাল)",
+        min: 1000,
+        max: 1999,
+        items: [
+          { name: "গ্লিসারিন", stock: 8 },
+          { name: "লিপ বাম", stock: 8 },
+          { name: "লিপস্টিক", stock: 8 },
+          { name: "লাভ লিফ অয়েল", stock: 8 },
+          { name: "স্টোনের আংটি", stock: 8 },
+          { name: "গাজরা খোঁপা", stock: 8 },
+          { name: "লাভ লকেট মালা", stock: 8 },
+          { name: "চন্দন পাউডার", stock: 8 },
+          { name: "নেলপালিশ", stock: 8 }
+        ]
+      },
+      {
+        id: "t3",
+        name: "লেভেল ৩ (মেগা)",
+        min: 2000,
+        max: 2999,
+        items: [
+          { name: "চায়না কাঁকড়া", stock: 5 },
+          { name: "ডাভ সাবান ৫০g", stock: 5 },
+          { name: "মামপট", stock: 5 },
+          { name: "ভেলভেট চুড়ি এক সেট", stock: 5 },
+          { name: "ডাবল পার্ট আয়না", stock: 5 },
+          { name: "সুইট রোজ পারফিউম", stock: 5 },
+          { name: "কাশ্মীরি চুড়ি", stock: 5 }
+        ]
+      }
+    ];
+
+    let settings = JSON.parse(localStorage.getItem("ac_settings")) || defaultSettings;
+    let tiers = JSON.parse(localStorage.getItem("ac_tiers_v2")) || defaultTiers;
+    let coupons = JSON.parse(localStorage.getItem("ac_coupons")) || [];
+    let currentWinningCoupon = null;
+    let lastGeneratedData = null;
+    let tapCount = 0;
+    let tapTimer = null;
+
+    // Firebase Realtime Sync
+    function initFirebaseListeners() {
+      const badge = document.getElementById("db-status-badge");
+      if (!isFirebaseReady || !db) {
+        badge.innerText = "Local Mode";
+        badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold";
+        applySettingsToUI();
+        return;
+      }
+
+      badge.innerText = "Live";
+      badge.className = "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold";
+
+      db.ref("arafat_portal/settings").on("value", (snap) => {
+        if (snap.exists()) {
+          settings = { ...defaultSettings, ...snap.val() };
+          localStorage.setItem("ac_settings", JSON.stringify(settings));
+        } else {
+          db.ref("arafat_portal/settings").set(settings);
+        }
+        applySettingsToUI();
+      });
+
+      db.ref("arafat_portal/tiers").on("value", (snap) => {
+        if (snap.exists()) {
+          const data = snap.val();
+          tiers = Array.isArray(data) ? data : Object.values(data);
+          tiers = tiers.map(t => ({
+            ...t,
+            items: Array.isArray(t.items) ? t.items : (t.items ? Object.values(t.items) : [])
+          }));
+          localStorage.setItem("ac_tiers_v2", JSON.stringify(tiers));
+        } else {
+          db.ref("arafat_portal/tiers").set(tiers);
+        }
+        renderTiers();
+        previewTier();
+      });
+
+      db.ref("arafat_portal/coupons").on("value", (snap) => {
+        if (snap.exists()) {
+          const data = snap.val();
+          coupons = Array.isArray(data) ? data : Object.values(data);
+          localStorage.setItem("ac_coupons", JSON.stringify(coupons));
+        } else {
+          coupons = [];
+          localStorage.setItem("ac_coupons", JSON.stringify(coupons));
+        }
+        updateStats();
+        renderCouponList();
+      });
+    }
+
+    function saveTiersToStorage() {
+      localStorage.setItem("ac_tiers_v2", JSON.stringify(tiers));
+      if (isFirebaseReady && db) {
+        db.ref("arafat_portal/tiers").set(tiers);
+      }
+    }
+
+    function saveCouponsToStorage() {
+      localStorage.setItem("ac_coupons", JSON.stringify(coupons));
+      if (isFirebaseReady && db) {
+        db.ref("arafat_portal/coupons").set(coupons);
+      }
+    }
+
+    function applySettingsToUI() {
+      document.getElementById("display-shop-name").innerText = settings.shopName;
+      const marqueeContent = document.getElementById("top-marquee-content");
+      marqueeContent.style.color = settings.marqueeColor;
+      marqueeContent.innerText = settings.marqueeText;
+
+      document.getElementById("set-shop-name").value = settings.shopName;
+      document.getElementById("set-admin-pin").value = settings.adminPin;
+      document.getElementById("set-marquee-text").value = settings.marqueeText;
+      document.getElementById("set-marquee-color").value = settings.marqueeColor;
+      document.getElementById("set-marquee-bg").value = settings.marqueeBg;
+      document.getElementById("marquee-color-hex").innerText = settings.marqueeColor;
+      document.getElementById("marquee-bg-hex").innerText = settings.marqueeBg;
+
+      renderTiers();
+      updateStats();
+      renderCouponList();
+    }
+
+    function renderTiers() {
+      const container = document.getElementById("tiers-container");
+      if (!container) return;
+      if (tiers.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">কোনো পুরস্কারের ঘর নেই। উপর থেকে নতুন ঘর তৈরি করুন।</p>`;
+        return;
+      }
+
+      container.innerHTML = tiers.map((tier, tIndex) => {
+        const itemsList = Array.isArray(tier.items) ? tier.items : [];
+        const itemsHtml = itemsList.length === 0
+          ? `<p class="text-[11px] text-slate-500 py-2">এই ঘরে এখনো কোনো পুরস্কার যোগ করা হয়নি।</p>`
+          : itemsList.map((item, iIndex) => `
+              <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-white/10 rounded-xl px-3 py-2 text-xs">
+                <div class="flex-1 truncate">
+                  <span class="font-semibold ${item.stock > 0 ? 'text-white' : 'text-rose-400 line-through'}">${item.name}</span>
+                  ${item.stock === 0 ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">স্টক শেষ</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] text-slate-400">স্টক:</span>
+                  <input type="number" min="0" value="${item.stock}" onchange="updateItemStock(${tIndex}, ${iIndex}, this.value)"
+                    class="w-16 text-center bg-slate-950 border ${item.stock > 0 ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/60 text-rose-400'} rounded-lg py-1 font-bold outline-none" />
+                  <button onclick="deleteItemFromTier(${tIndex}, ${iIndex})" class="w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center" title="মুছুন">
+                    <i class="fa-solid fa-trash text-[11px]"></i>
+                  </button>
+                </div>
+              </div>
+            `).join("");
+
+        return `
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/15 space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <div>
+                <h4 class="text-sm font-bold text-amber-300">${tier.name}</h4>
+                <p class="text-[11px] text-emerald-400 font-semibold">৳${tier.min} থেকে ৳${tier.max} পর্যন্ত কেনাকাটায়</p>
+              </div>
+              <button onclick="deleteTier(${tIndex})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[11px] font-bold">
+                <i class="fa-solid fa-trash-can mr-1"></i> ঘর মুছুন
+              </button>
+            </div>
+
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              ${itemsHtml}
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-white/10">
+              <input type="text" id="add-item-name-${tIndex}" placeholder="নতুন পুরস্কারের নাম" class="flex-1 bg-slate-900 border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-amber-400" />
+              <div class="flex gap-2">
+                <input type="number" min="1" id="add-item-stock-${tIndex}" placeholder="কত পিস" class="w-24 bg-slate-900 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-bold outline-none focus:border-amber-400" />
+                <button onclick="addItemToTier(${tIndex})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">
+                  + যোগ করুন
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addNewTier() {
+      const name = document.getElementById("new-tier-name").value.trim();
+      const min = parseFloat(document.getElementById("new-tier-min").value);
+      const max = parseFloat(document.getElementById("new-tier-max").value);
+
+      if (!name || isNaN(min) || isNaN(max) || min > max) {
+        alert("সঠিক ঘরের নাম এবং সর্বনিম্ন ও সর্বোচ্চ টাকার পরিমাণ দিন!");
+        return;
+      }
+
+      tiers.push({
+        id: "t_" + Date.now(),
+        name,
+        min,
+        max,
+        items: []
+      });
+
+      tiers.sort((a, b) => a.min - b.min);
+      saveTiersToStorage();
+      renderTiers();
+
+      document.getElementById("new-tier-name").value = "";
+      document.getElementById("new-tier-min").value = "";
+      document.getElementById("new-tier-max").value = "";
+      alert("নতুন পুরস্কারের ঘর সফলভাবে তৈরি হয়েছে!");
+    }
+
+    function deleteTier(tIndex) {
+      if (confirm("আপনি কি নিশ্চিত এই পুরস্কারের ঘরটি মুছে ফেলতে চান?")) {
+        tiers.splice(tIndex, 1);
+        saveTiersToStorage();
+        renderTiers();
+      }
+    }
+
+    function addItemToTier(tIndex) {
+      const nameInput = document.getElementById(`add-item-name-${tIndex}`);
+      const stockInput = document.getElementById(`add-item-stock-${tIndex}`);
+      const name = nameInput.value.trim();
+      const stock = parseInt(stockInput.value);
+
+      if (!name || isNaN(stock) || stock < 0) {
+        alert("সঠিক পুরস্কারের নাম এবং পিসের সংখ্যা (স্টক) দিন!");
+        return;
+      }
+
+      if (!Array.isArray(tiers[tIndex].items)) tiers[tIndex].items = [];
+      tiers[tIndex].items.push({ name, stock });
+      saveTiersToStorage();
+      renderTiers();
+    }
+
+    function updateItemStock(tIndex, iIndex, newValue) {
+      const val = parseInt(newValue);
+      tiers[tIndex].items[iIndex].stock = isNaN(val) || val < 0 ? 0 : val;
+      saveTiersToStorage();
+      renderTiers();
+    }
+
+    function deleteItemFromTier(tIndex, iIndex) {
+      tiers[tIndex].items.splice(iIndex, 1);
+      saveTiersToStorage();
+      renderTiers();
+    }
+
+    function findMatchingTier(amount) {
+      return tiers.find(t => amount >= t.min && amount <= t.max);
+    }
+
+    function previewTier() {
+      const amt = parseFloat(document.getElementById("purchase-amount").value);
+      const ind = document.getElementById("tier-indicator");
+      if (!amt || amt <= 0) {
+        ind.innerText = "ক্যাটাগরি: টাকা লিখুন";
+        ind.className = "text-slate-300";
+        return;
+      }
+      const matched = findMatchingTier(amt);
+      if (!matched) {
+        ind.innerText = "ক্যাটাগরি: এই টাকার জন্য কোনো ঘর তৈরি করা নেই!";
+        ind.className = "text-rose-400 font-semibold";
+      } else {
+        const itemsList = Array.isArray(matched.items) ? matched.items : [];
+        const availableCount = itemsList.filter(i => i.stock > 0).length;
+        ind.innerText = `ক্যাটাগরি: ${matched.name} (৳${matched.min}-৳${matched.max}) • স্টক আছে: ${availableCount}টি আইটেম`;
+        ind.className = availableCount > 0 ? "text-amber-300 font-semibold" : "text-rose-400 font-semibold";
+      }
+    }
+
+    document.getElementById("set-marquee-color").addEventListener("input", (e) => {
+      document.getElementById("marquee-color-hex").innerText = e.target.value;
+    });
+    document.getElementById("set-marquee-bg").addEventListener("input", (e) => {
+      document.getElementById("marquee-bg-hex").innerText = e.target.value;
+    });
+
+    function openPinModal() {
+      document.getElementById("pin-error").classList.add("hidden");
+      document.getElementById("admin-pin-input").value = "";
+      const modal = document.getElementById("pin-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("admin-pin-input").focus(), 100);
+    }
+
+    function closePinModal() {
+      const modal = document.getElementById("pin-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function checkAdminPin() {
+      const entered = document.getElementById("admin-pin-input").value.trim();
+      if (entered === settings.adminPin) {
+        closePinModal();
+        document.getElementById("customer-view").classList.add("hidden");
+        document.getElementById("admin-view").classList.remove("hidden");
+        document.getElementById("admin-lock-btn").classList.add("hidden");
+        document.getElementById("back-to-customer-btn").classList.remove("hidden");
+        renderTiers();
+        updateStats();
+        renderCouponList();
+      } else {
+        document.getElementById("pin-error").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("admin-pin-input").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") checkAdminPin();
+    });
+
+    function switchToCustomer() {
+      document.getElementById("admin-view").classList.add("hidden");
+      document.getElementById("customer-view").classList.remove("hidden");
+      document.getElementById("back-to-customer-btn").classList.add("hidden");
+      document.getElementById("admin-lock-btn").classList.remove("hidden");
+    }
+
+    function handleSecretTap() {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openPinModal();
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+      }
+    }
+
+    function showAdminTab(tabName) {
+      ["generate", "history", "prizes", "settings"].forEach(t => {
+        document.getElementById("admin-tab-" + t).classList.add("hidden");
+        const btn = document.getElementById("tab-btn-" + t);
+        btn.classList.remove("bg-amber-500", "text-slate-950");
+        btn.classList.add("text-slate-300");
+      });
+      document.getElementById("admin-tab-" + tabName).classList.remove("hidden");
+      const activeBtn = document.getElementById("tab-btn-" + tabName);
+      activeBtn.classList.add("bg-amber-500", "text-slate-950");
+      activeBtn.classList.remove("text-slate-300");
+    }
+
+    function createUnique4DigitCode() {
+      let code;
+      let exists = true;
+      while (exists) {
+        code = Math.floor(1000 + Math.random() * 9000).toString();
+        exists = coupons.some(c => c.code === code);
+      }
+      return code;
+    }
+
+    function generateCoupon() {
+      const name = document.getElementById("cust-name").value.trim() || "সম্মানিত কাস্টমার";
+      const phone = document.getElementById("cust-phone").value.trim();
+      const amount = parseFloat(document.getElementById("purchase-amount").value);
+
+      if (!phone || phone.length < 10) {
+        alert("সঠিক মোবাইল নম্বর দিন!");
+        return;
+      }
+      if (coupons.some(c => c.phone === phone)) {
+        alert("এই মোবাইল নম্বরে ইতিমধ্যে একটি কুপন তৈরি করা হয়েছে!");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        alert("সঠিক কেনাকাটার টাকার পরিমাণ দিন!");
+        return;
+      }
+
+      const matchedTier = findMatchingTier(amount);
+      if (!matchedTier) {
+        alert("এই টাকার রেঞ্জের জন্য এডমিন প্যানেলে কোনো পুরস্কারের ঘর তৈরি করা নেই!");
+        return;
+      }
+
+      const itemsList = Array.isArray(matchedTier.items) ? matchedTier.items : [];
+      const availableItems = itemsList.filter(item => item.stock > 0);
+      if (availableItems.length === 0) {
+        alert(`দুঃখিত! "${matchedTier.name}" ঘরের সব পুরস্কারের স্টক শেষ হয়ে গেছে। নতুন স্টক যোগ না করা পর্যন্ত কুপন তৈরি হবে না।`);
+        return;
+      }
+
+      const chosenItem = availableItems[Math.floor(Math.random() * availableItems.length)];
+      chosenItem.stock -= 1;
+      saveTiersToStorage();
+      renderTiers();
+      previewTier();
+
+      const code = createUnique4DigitCode();
+      const pageUrl = window.location.origin + window.location.pathname;
+
+      const newCoupon = {
+        code,
+        name,
+        phone,
+        amount,
+        prize: chosenItem.name,
+        used: false,
+        date: new Date().toLocaleDateString("bn-BD")
+      };
+
+      coupons.unshift(newCoupon);
+      saveCouponsToStorage();
+      updateStats();
+      renderCouponList();
+
+      const msg = `অভিনন্দন ${name}! ${settings.shopName}-এ কেনাকাটার জন্য আপনি পেয়েছেন একটি স্পেশাল গিফট কুপন।\nআপনার গোপন কুপন কোড: ${code}\nপুরস্কার দেখতে ও সংগ্রহ করতে নিচের লিংকে প্রবেশ করুন:\n${pageUrl}`;
+
+      lastGeneratedData = { phone, msg };
+      document.getElementById("gen-code").innerText = code;
+      document.getElementById("gen-prize").innerText = `${chosenItem.name} (বাকি স্টক: ${chosenItem.stock})`;
+      document.getElementById("gen-message-box").value = msg;
+      document.getElementById("generated-result").classList.remove("hidden");
+    }
+
+    function shareWhatsApp() {
+      if (!lastGeneratedData) return;
+      let cleanPhone = lastGeneratedData.phone.replace(/\D/g, "");
+      if (cleanPhone.startsWith("01")) cleanPhone = "88" + cleanPhone;
+      const text = encodeURIComponent(document.getElementById("gen-message-box").value);
+      window.open(`https://wa.me/${cleanPhone}?text=${text}`, "_blank");
+    }
+
+    function shareSMS() {
+      if (!lastGeneratedData) return;
+      const text = encodeURIComponent(document.getElementById("gen-message-box").value);
+      window.open(`sms:${lastGeneratedData.phone}?body=${text}`, "_self");
+    }
+
+    function copyGeneratedMsg() {
+      const box = document.getElementById("gen-message-box");
+      box.select();
+      navigator.clipboard.writeText(box.value);
+      alert("মেসেজ কপি হয়েছে!");
+    }
+
+    function verifyCoupon() {
+      const code = document.getElementById("coupon-input").value.trim();
+      const errBox = document.getElementById("customer-error");
+      const giftStage = document.getElementById("gift-box-stage");
+      const revealStage = document.getElementById("prize-reveal-stage");
+
+      errBox.classList.add("hidden");
+      giftStage.classList.add("hidden");
+      revealStage.classList.add("hidden");
+
+      if (!code) {
+        errBox.innerText = "দয়া করে ৪ সংখ্যার কুপন কোডটি লিখুন।";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const foundIndex = coupons.findIndex(c => c.code === code);
+      if (foundIndex === -1) {
+        errBox.innerText = "❌ দুঃখিত! এই কুপন কোডটি সঠিক নয়।";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const coupon = coupons[foundIndex];
+      if (coupon.used) {
+        errBox.innerText = "⚠️ এই কুপন কোডটি ইতিমধ্যে ব্যবহার করা হয়ে গেছে! একটি কোড একবারই ব্যবহার করা যায়।";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      currentWinningCoupon = foundIndex;
+      document.getElementById("verify-form-box").classList.add("hidden");
+      giftStage.classList.remove("hidden");
+    }
+
+    function openGiftBox() {
+      if (currentWinningCoupon === null) return;
+      const coupon = coupons[currentWinningCoupon];
+      coupon.used = true;
+      saveCouponsToStorage();
+
+      document.getElementById("gift-box-stage").classList.add("hidden");
+      document.getElementById("winner-name-display").innerText = coupon.name;
+      document.getElementById("winner-prize-display").innerText = coupon.prize;
+      document.getElementById("prize-reveal-stage").classList.remove("hidden");
+
+      launchConfetti();
+    }
+
+    function saveSettings() {
+      settings.shopName = document.getElementById("set-shop-name").value.trim() || "Arafat Cosmatics";
+      settings.adminPin = document.getElementById("set-admin-pin").value.trim() || "1234";
+      settings.marqueeText = document.getElementById("set-marquee-text").value.trim();
+      settings.marqueeColor = document.getElementById("set-marquee-color").value;
+      settings.marqueeBg = document.getElementById("set-marquee-bg").value;
+
+      localStorage.setItem("ac_settings", JSON.stringify(settings));
+      if (isFirebaseReady && db) {
+        db.ref("arafat_portal/settings").set(settings);
+      }
+      applySettingsToUI();
+      alert("সব সেটিংস সফলভাবে সেভ হয়েছে!");
+    }
+
+    function updateStats() {
+      document.getElementById("stat-total").innerText = coupons.length;
+      document.getElementById("stat-used").innerText = coupons.filter(c => c.used).length;
+      document.getElementById("stat-active").innerText = coupons.filter(c => !c.used).length;
+    }
+
+    function renderCouponList() {
+      const container = document.getElementById("coupon-list-container");
+      if (!container) return;
+      if (coupons.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">এখনো কোনো কুপন তৈরি করা হয়নি।</p>`;
+        return;
+      }
+      container.innerHTML = coupons.map(c => `
+        <div class="p-3 rounded-xl bg-slate-950/80 border border-white/10 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-amber-400 text-sm tracking-wider">#${c.code}</span>
+            <span class="text-slate-300 font-semibold ml-2">${c.name}</span>
+            <p class="text-slate-400 mt-0.5">${c.phone} • ৳${c.amount}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-emerald-400">${c.prize}</p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${c.used ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}">
+              ${c.used ? 'সংগৃহীত' : 'সক্রিয়'}
+            </span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function clearAllCoupons() {
+      if (confirm("আপনি কি নিশ্চিত সব কুপন ডাটা মুছে ফেলতে চান?")) {
+        coupons = [];
+        saveCouponsToStorage();
+        updateStats();
+        renderCouponList();
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const pieces = [];
+      const colors = ["#facc15", "#ec4899", "#38bdf8", "#4ade80", "#f97316", "#a855f7"];
+      for (let i = 0; i < 150; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 4 + 2,
+          angle: Math.random() * 360,
+          spin: Math.random() * 6 - 3
+        });
+      }
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          p.y += p.speed;
+          p.angle += p.spin;
+        });
+        frame++;
+        if (frame < 240) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    applySettingsToUI();
+    initFirebaseListeners();
+    startFallingGifts();
+    if (window.location.search.includes("admin=1") || window.location.hash === "#admin") {
+      openPinModal();
+    }
+  </script>
+</body>
+</html>
